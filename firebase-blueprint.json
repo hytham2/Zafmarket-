@@ -1,0 +1,118 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Base user profile for all roles.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "role": { "type": "string", "enum": ["customer", "vendor", "rider", "admin"] },
+        "status": { "type": "string", "enum": ["active", "banned"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "phone", "role"]
+    },
+    "Vendor": {
+      "title": "Vendor",
+      "description": "Vendor specific details and shop profile.",
+      "type": "object",
+      "properties": {
+        "shopName": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "businessLicenseUrl": { "type": "string" },
+        "logoUrl": { "type": "string" },
+        "bannerUrl": { "type": "string" },
+        "description": { "type": "string" },
+        "hours": { "type": "string" },
+        "location": { "type": "object" },
+        "rating": { "type": "number" },
+        "walletBalance": { "type": "number" },
+        "approved": { "type": "boolean" }
+      },
+      "required": ["shopName", "ownerName", "email", "phone"]
+    },
+    "Rider": {
+      "title": "Rider",
+      "description": "Delivery personnel profile.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "phone": { "type": "string" },
+        "vehicleNumber": { "type": "string" },
+        "riderId": { "type": "string" },
+        "isOnline": { "type": "boolean" },
+        "earnings": { "type": "number" }
+      }
+    },
+    "MenuItem": {
+      "title": "Menu Item",
+      "description": "Food item in a vendor's menu.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "description": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "outOfStock": { "type": "boolean" },
+        "category": { "type": "string" }
+      }
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Marketplace order record.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "vendorId": { "type": "string" },
+        "riderId": { "type": "string" },
+        "status": { "type": "string", "enum": ["pending", "accepted", "ready", "picked_up", "on_the_way", "delivered", "cancelled"] },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "commission": { "type": "number" },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "deliveryAddress": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      }
+    },
+    "AdBanner": {
+      "title": "Ad Banner",
+      "description": "Promotional banner displayed to customers.",
+      "type": "object",
+      "properties": {
+        "imageUrl": { "type": "string" },
+        "linkType": { "type": "string" },
+        "linkId": { "type": "string" },
+        "enabled": { "type": "boolean" }
+      }
+    },
+    "AppSetting": {
+      "title": "App Setting",
+      "description": "Global platform configurations.",
+      "type": "object",
+      "properties": {
+        "supportWhatsAppTanzania": { "type": "string" },
+        "supportWhatsAppInternational": { "type": "string" },
+        "faq": { "type": "array" },
+        "tagline": { "type": "string" },
+        "commissionRate": { "type": "number" }
+      }
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": "User", "description": "Platform users database." },
+    "/vendors/{vendorId}": { "schema": "Vendor", "description": "Vendor profiles and balances." },
+    "/vendors/{vendorId}/menu/{itemId}": { "schema": "MenuItem", "description": "Vendor menus." },
+    "/riders/{riderId}": { "schema": "Rider", "description": "Rider profiles." },
+    "/orders/{orderId}": { "schema": "Order", "description": "Platform orders." },
+    "/banners/{bannerId}": { "schema": "AdBanner", "description": "Global ad banners." },
+    "/settings/{settingId}": { "schema": "AppSetting", "description": "Global configuration." }
+  }
+}

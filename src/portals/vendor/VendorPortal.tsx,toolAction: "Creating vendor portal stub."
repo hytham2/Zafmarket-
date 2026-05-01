@@ -1,0 +1,11 @@
+import React from 'react';
+export default function VendorPortal() {
+  return (
+    <div className="min-h-screen bg-slate-50 p-4">
+      <div className="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-slate-100">
+        <h1 className="text-2xl font-display font-bold text-primary mb-4">Vendor Portal</h1>
+        <p className="text-slate-500">Manage your shop, menu, and orders.</p>
+      </div>
+    </div>
+  );
+}

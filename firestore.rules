@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    
+    function isEmailVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && getUserData().role == 'admin';
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Users Collection
+    match /users/{userId} {
+      allow read: if isSignedIn() && (isOwner(userId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(userId);
+      allow update: if isSignedIn() && (isOwner(userId) || isAdmin());
+    }
+
+    // Vendors Collection
+    match /vendors/{vendorId} {
+      allow read: if true; // Publicly viewable for customers
+      allow create: if isSignedIn(); // Users can apply to be vendors
+      allow update: if isSignedIn() && (isOwner(vendorId) || isAdmin());
+      
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: if isSignedIn() && (isOwner(vendorId) || isAdmin());
+      }
+    }
+
+    // Riders Collection
+    match /riders/{riderId} {
+      allow read: if isSignedIn() && (isOwner(riderId) || isAdmin());
+      allow create: if isSignedIn() && isOwner(riderId);
+      allow update: if isSignedIn() && (isOwner(riderId) || isAdmin());
+    }
+
+    // Orders Collection
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (
+        resource.data.customerId == request.auth.uid || 
+        resource.data.vendorId == request.auth.uid || 
+        resource.data.riderId == request.auth.uid ||
+        isAdmin()
+      );
+      allow create: if isSignedIn();
+      allow update: if isSignedIn() && (
+        resource.data.customerId == request.auth.uid || 
+        resource.data.vendorId == request.auth.uid || 
+        resource.data.riderId == request.auth.uid ||
+        isAdmin()
+      );
+    }
+
+    // Banners Collection
+    match /banners/{bannerId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Settings Collection
+    match /settings/{settingId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+  }
+}

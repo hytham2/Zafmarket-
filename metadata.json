@@ -1,0 +1,16 @@
+{
+  "name": "ZAF MARKET",
+  "description": "Multi-vendor marketplace app for Tanzania featuring Customer, Vendor, Rider, and Admin portals with integrated M-Pesa payments and Google Maps tracking.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone",
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "Firebase Authentication",
+    "Cloud Firestore",
+    "Cloud Storage",
+    "Google Maps Integration",
+    "Real-time Order Tracking"
+  ]
+}
